@@ -16,19 +16,19 @@ interface MetricBarProps {
 export function MetricBar({ label, value, max = 1, display, threshold, indicatorClassName }: MetricBarProps) {
   const pct = (n: number) => Math.min(100, Math.max(0, (n / max) * 100));
   return (
-    <div className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3">
-      <span className="text-sm text-muted-foreground">{label}</span>
+    <div className="grid grid-cols-[minmax(7rem,10rem)_1fr_4.5rem] items-center gap-4">
+      <span className="eyebrow text-muted-foreground">{label}</span>
       <div className="relative">
         <Progress value={pct(value)} indicatorClassName={cn(indicatorClassName)} />
         {threshold !== undefined && (
           <span
-            className="absolute -top-1 h-4.5 w-0.5 rounded bg-warning"
+            className="absolute -top-1.5 h-6 w-0.5 rounded bg-foreground"
             style={{ left: `${pct(threshold)}%` }}
             title={`Umbral ${threshold}`}
           />
         )}
       </div>
-      <span className="text-right text-sm tabular-nums">{display ?? value.toFixed(2)}</span>
+      <span className="text-right font-mono text-sm tabular-nums">{display ?? value.toFixed(2)}</span>
     </div>
   );
 }

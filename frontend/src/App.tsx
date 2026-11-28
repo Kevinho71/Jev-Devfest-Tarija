@@ -1,37 +1,53 @@
+import { Comparativa } from '@/components/Comparativa';
+import { MotorProvider } from '@/lib/motor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { IncidenciasPanel } from '@/features/incidencias/IncidenciasPanel';
 import { SpamPanel } from '@/features/spam/SpamPanel';
 import { TriajePanel } from '@/features/triaje/TriajePanel';
 
+// En pantallas grandes la app ocupa exactamente la ventana (sin scroll de página):
+// cabecera arriba, los dos paneles (entrada | resultado) en el centro y la comparativa abajo.
 export default function App() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <header className="mb-8 flex items-center gap-3">
-        <div className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-purple-400 font-extrabold text-primary-foreground">
-          J
-        </div>
-        <div>
-          <h1 className="text-xl leading-tight font-bold">Taller Jev</h1>
-          <p className="text-sm text-muted-foreground">La IA que no conversa, solo decide · DevFest Tarija</p>
-        </div>
-      </header>
+    <MotorProvider>
+      <Tabs defaultValue="spam" className="min-h-dvh gap-0 lg:h-dvh lg:overflow-hidden">
+        <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-border px-5 py-3 sm:px-8">
+          <div className="flex items-baseline gap-4">
+            <span className="display text-3xl">
+              Jev<span className="text-primary">.</span>
+            </span>
+            <span className="display hidden text-xl text-muted-foreground md:inline">
+              La IA que no conversa, <span className="text-primary">solo decide.</span>
+            </span>
+          </div>
+          <TabsList>
+            <TabsTrigger value="spam">
+              <span className="font-mono text-xs opacity-60">01</span> Spam
+            </TabsTrigger>
+            <TabsTrigger value="triaje">
+              <span className="font-mono text-xs opacity-60">02</span> Triaje
+            </TabsTrigger>
+            <TabsTrigger value="incidencias">
+              <span className="font-mono text-xs opacity-60">03</span> Incidencias
+            </TabsTrigger>
+          </TabsList>
+          <span className="eyebrow hidden text-muted-foreground xl:inline">DevFest Tarija</span>
+        </header>
 
-      <Tabs defaultValue="spam">
-        <TabsList>
-          <TabsTrigger value="spam">1 · Spam</TabsTrigger>
-          <TabsTrigger value="triaje">2 · Triaje</TabsTrigger>
-          <TabsTrigger value="incidencias">3 · Incidencias</TabsTrigger>
-        </TabsList>
-        <TabsContent value="spam">
-          <SpamPanel />
-        </TabsContent>
-        <TabsContent value="triaje">
-          <TriajePanel />
-        </TabsContent>
-        <TabsContent value="incidencias">
-          <IncidenciasPanel />
-        </TabsContent>
+        <main className="min-h-0 flex-1 p-4 sm:p-6">
+          <TabsContent value="spam" className="h-full">
+            <SpamPanel />
+          </TabsContent>
+          <TabsContent value="triaje" className="h-full">
+            <TriajePanel />
+          </TabsContent>
+          <TabsContent value="incidencias" className="h-full">
+            <IncidenciasPanel />
+          </TabsContent>
+        </main>
+
+        <Comparativa />
       </Tabs>
-    </div>
+    </MotorProvider>
   );
 }

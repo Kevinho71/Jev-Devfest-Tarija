@@ -1,6 +1,7 @@
 import { Analizador } from '@/components/Analizador';
 import { MetricBar } from '@/components/MetricBar';
-import { Badge } from '@/components/ui/badge';
+import { Veredicto } from '@/components/Veredicto';
+import { NOMBRE_MOTOR, type Preguntas } from '@/lib/api';
 
 // Debe coincidir con backend/src/spam/interfaces/resultado-spam.interface.ts
 interface ResultadoSpam {
@@ -16,29 +17,35 @@ const EJEMPLOS = [
   'Te paso el link del repositorio para el taller del sábado.',
 ];
 
+// Las mismas preguntas que usa backend/src/spam/spam.service.ts, en formato JSON, para la vista "Ver request".
+const PREGUNTAS: Preguntas = {
+  esSpam: { type: 'noul', instructions: '¿Este mensaje es spam, publicidad no deseada o un intento de estafa?' },
+};
+
 export function SpamPanel() {
   return (
     <Analizador<ResultadoSpam>
-      titulo="Detector de spam"
-      descripcion="Una pregunta Noul + una regla de umbral en tu código."
+      titulo="Detector de spam."
+      descripcion="Una pregunta Noul y una regla de umbral en tu código."
       endpoint="spam"
       placeholder="Pega un mensaje sospechoso…"
       ejemplos={EJEMPLOS}
-      renderResultado={(r) => (
+      preguntas={PREGUNTAS}
+      renderResultado={(r, motor) => (
         <>
-          <Badge variant={r.bloqueado ? 'destructive' : 'success'} className="text-base">
-            {r.bloqueado ? '🚫 Bloqueado' : '✅ Permitido'}
-          </Badge>
+          <Veredicto
+            tono={r.bloqueado ? 'yellow' : 'mist'}
+            etiqueta="Decisión de tu código"
+            titular={r.bloqueado ? 'Bloqueado' : 'Permitido'}
+            detalle={`Umbral de tu regla: ${r.umbral}. ${NOMBRE_MOTOR[motor]} da la probabilidad; la decisión la toma tu código.`}
+          />
           <MetricBar
-            label="P(spam) según Jev"
+            label={`P(spam) · ${NOMBRE_MOTOR[motor]}`}
             value={r.probabilidad}
             display={`${(r.probabilidad * 100).toFixed(1)}%`}
             threshold={r.umbral}
-            indicatorClassName={r.bloqueado ? 'bg-destructive' : 'bg-success'}
+            indicatorClassName={r.bloqueado ? 'bg-primary' : 'bg-mist'}
           />
-          <p className="text-sm text-muted-foreground">
-            Umbral de tu regla: {r.umbral} (marca amarilla). Jev da la probabilidad; la decisión la toma tu código.
-          </p>
         </>
       )}
     />

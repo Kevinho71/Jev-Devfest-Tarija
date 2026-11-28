@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { JevModule } from '../jev/jev.module';
+import { MotorModule } from '../motor/motor.module';
 import { IncidenciasController } from './incidencias.controller';
 import { IncidenciasService } from './incidencias.service';
 
 @Module({
-  imports: [JevModule],
+  imports: [MotorModule],
   controllers: [IncidenciasController],
   providers: [IncidenciasService],
 })

@@ -11,7 +11,7 @@ async function bootstrap() {
   app.enableCors({ origin: config.get<string>('CORS_ORIGIN') });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
-  const port = config.get<number>('PORT', 3000);
+  const port = config.getOrThrow<number>('PORT');
   await app.listen(port);
   Logger.log(`API de Jev lista en http://localhost:${port}/api`, 'Bootstrap');
 }

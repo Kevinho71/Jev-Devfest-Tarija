@@ -1,6 +1,8 @@
 import { Analizador } from '@/components/Analizador';
 import { MetricBar } from '@/components/MetricBar';
+import { Veredicto } from '@/components/Veredicto';
 import { Badge } from '@/components/ui/badge';
+import type { Preguntas } from '@/lib/api';
 
 // Debe coincidir con backend/src/triaje/interfaces/resultado-triaje.interface.ts
 interface ResultadoTriaje {
@@ -19,28 +21,42 @@ const EJEMPLOS = [
   'La app se cierra sola cuando intento subir una foto. Cuando puedan, gracias.',
 ];
 
-const VARIANTE_PRIORIDAD = { alta: 'destructive', media: 'warning', baja: 'success' } as const;
+// Las mismas preguntas que usa backend/src/triaje/triaje.service.ts, en formato JSON, para la vista "Ver request".
+const PREGUNTAS: Preguntas = {
+  categoria: {
+    type: 'choice',
+    instructions: '¿De qué trata el mensaje del cliente?',
+    criteria: {
+      facturacion: 'Cobros, facturas, reembolsos o pagos.',
+      soporte_tecnico: 'Algo no funciona, errores, fallas del producto.',
+      ventas: 'Quiere comprar, precios, planes o demostraciones.',
+      otro: 'Cualquier otro tema.',
+    },
+  },
+  urgencia: { type: 'score', instructions: '¿Qué tan urgente es el mensaje?', criteria: ['Puede esperar', 'Esta semana', 'Hoy mismo'] },
+  molestia: { type: 'score', instructions: '¿Qué tan molesto está el cliente?', criteria: ['Tranquilo', 'Preocupado', 'Muy enojado'] },
+};
+
+const TONO_PRIORIDAD = { alta: 'yellow', media: 'lilac', baja: 'mist' } as const;
 
 export function TriajePanel() {
   return (
     <Analizador<ResultadoTriaje>
-      titulo="Triaje de mensajes de clientes"
+      titulo="Triaje de mensajes."
       descripcion="Tres preguntas en una sola llamada: categoría, urgencia y molestia."
       endpoint="triaje"
       placeholder="Pega el mensaje de un cliente…"
       ejemplos={EJEMPLOS}
+      preguntas={PREGUNTAS}
       renderResultado={(r) => (
         <>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={r.destino.startsWith('Gerencia') ? 'destructive' : 'default'} className="text-base">
-              ➡️ {r.destino}
-            </Badge>
-            <Badge variant={VARIANTE_PRIORIDAD[r.prioridad]}>Prioridad {r.prioridad}</Badge>
-            <Badge variant="outline">{r.categoria}</Badge>
+          <Veredicto tono={TONO_PRIORIDAD[r.prioridad]} etiqueta={`Prioridad ${r.prioridad} · enviar a`} titular={r.destino} />
+          <Badge variant="outline">categoría: {r.categoria}</Badge>
+          <div className="space-y-3">
+            <MetricBar label="Confianza" value={r.confianza} display={`${(r.confianza * 100).toFixed(0)}%`} />
+            <MetricBar label="Urgencia" value={r.urgencia} max={2} indicatorClassName="bg-lilac" />
+            <MetricBar label="Molestia" value={r.molestia} max={2} indicatorClassName="bg-mist" />
           </div>
-          <MetricBar label="Confianza categoría" value={r.confianza} display={`${(r.confianza * 100).toFixed(0)}%`} />
-          <MetricBar label="Urgencia" value={r.urgencia} max={2} indicatorClassName="bg-warning" />
-          <MetricBar label="Molestia" value={r.molestia} max={2} indicatorClassName="bg-destructive" />
         </>
       )}
     />

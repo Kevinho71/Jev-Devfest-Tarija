@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { JevModule } from '../jev/jev.module';
+import { MotorModule } from '../motor/motor.module';
 import { SpamController } from './spam.controller';
 import { SpamService } from './spam.service';
 
 @Module({
-  imports: [JevModule],
+  imports: [MotorModule],
   controllers: [SpamController],
   providers: [SpamService],
 })
